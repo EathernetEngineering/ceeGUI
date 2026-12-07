@@ -21,43 +21,40 @@
 
 #include <cee/font/fonts.h>
 #include <cee/gui/events.h>
-#include <cee/gui/widget.h>
+#include <cee/gui/object.h>
 #include <cee/log/log.h>
 
+#include <atomic>
+#include <functional>
 #include <memory>
 
 namespace cee::gui {
 	typedef void(*GLProc)(void);
 	using GetProcAddressFn = std::function<GLProc(const char *name)>;
 
-	namespace details {
-		int PrepareObject(void *pImpl);
-	}
-
 	int InitOpenGL(GetProcAddressFn proc);
-	int Init(log::DispatcherRef logDispatcher, log::Level logLevel);
-	void Shutdown();
 
-	void AddFont(std::shared_ptr<font::Font> font);
+	class Application {
+	public:
+		Application(log::DispatcherRef logDispatcher, log::Level logLevel);
+		~Application();
 
-	void SetRootNode(Widget *node);
+		void SetRoot(std::shared_ptr<Object> obj);
 
-	template<typename T, typename... Args>
-	requires std::derived_from<T, Object>
-	std::unique_ptr<T> CreateObject(Args &&...args) {
-		std::unique_ptr<T> node(new T(std::forward<Args>(args)...));
-		Object *pNode = dynamic_cast<Object *>(node.get());
-		int result = details::PrepareObject(pNode->m_Impl.get());
-		if (result) {
-			throw GUIError(node->GetDebugName(), "Failed to prepare node {}");
-		}
-		return node;
-	}
+		int BeginFrame(const Rect &viewport);
+		int Render(const Rect &viewport);
+		void EndFrame();
 
-	int BeginFrame(const Size &viewport);
-	int Render(const Size &viewport);
-	void EndFrame();
-	int OnEvent(InputEvent& e);
+		EventResult OnEvent(InputEvent &e);
+
+	private:
+		std::shared_ptr<Object> m_RootNode{};
+		std::weak_ptr<Object> m_Focused{};
+
+	private:
+		static std::atomic<int> s_InstanceCount;
+		static std::shared_ptr<class Context> s_Context;
+	};
 }
 
 #endif

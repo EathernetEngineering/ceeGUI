@@ -35,19 +35,68 @@ namespace cee::gui {
 		Rect GetRect() const { return m_Rect; }
 		Rect GetAbsoluteRect() const { return m_AbsoluteRect; }
 
+		Context &Ctx() {
+			if (s_Context == nullptr)
+				throw GUIError(m_Object.GetDebugName(), "Context not set");
+			return *s_Context;
+		};
+
+		const Context &Ctx() const {
+			if (s_Context == nullptr)
+				throw GUIError(m_Object.GetDebugName(), "Context not set");
+			return *s_Context;
+		};
+
+		bool Enabled() const { return m_Enabled; }
+		bool Enabled(bool enabled) { return (m_Enabled = enabled); }
+
+		bool Show() const { return m_ShouldShow; }
+		bool Show(bool show) { return (m_ShouldShow = show); }
+
+		bool LayoutStale() const { return m_LayoutStale; }
+		void NewLayoutSet() { m_LayoutStale = false; }
+		void InvalidateLayout() { m_LayoutStale = true; }
+
+		std::weak_ptr<Object> Parent() { return m_Parent; }
+		std::weak_ptr<const Object> Parent() const { return m_Parent; }
+		std::weak_ptr<Object> Parent(std::weak_ptr<Object> parent) { return (m_Parent = parent); }
+
+		std::vector<std::shared_ptr<Object>> &Children() { return m_Children; }
+		const std::vector<std::shared_ptr<Object>> &Children() const { return m_Children; }
+		bool HasChildren() { return m_Children.size() > 0; }
+
+		Size &Desired() { return m_Desired; }
+		const Size &Desired() const { return m_Desired; }
+		Size &Desired(const Size &size) { return (m_Desired = size); }
+
+		Rect &RelRect() { return m_Rect; }
+		const Rect &RelRect() const { return m_Rect; }
+		Rect &RelRect(const Rect &rect) { return (m_Rect = rect); }
+
+		Rect &AbsRect() { return m_AbsoluteRect; }
+		const Rect &AbsRect() const { return m_AbsoluteRect; }
+		Rect &AbsRect(const Rect &rect) { return (m_AbsoluteRect = rect); }
+
 	public:
-		Context* ctx;
+		static void SetContext(std::shared_ptr<Context> ctx);
+		static void ResetContext();
+
+	private:
 		bool m_Enabled = true;
 		bool m_ShouldShow = false;
 		bool m_LayoutStale = true;
-		std::vector<Object *> m_Children;
+		std::weak_ptr<Object> m_Parent;
+		std::vector<std::shared_ptr<Object>> m_Children;
 
 		Size m_Desired{};
 		Rect m_Rect{};
 		Rect m_AbsoluteRect{};
 
 	private:
-		Object &obj;
+		Object &m_Object;
+
+	private:
+		static std::shared_ptr<Context> s_Context;
 	};
 }
 

@@ -44,10 +44,10 @@ namespace cee::gui {
 
 
 		Point p1, p2;
-		float xMin = o->m_Impl->m_AbsoluteRect.x;
-		float xMax = o->m_Impl->m_AbsoluteRect.x + o->m_Impl->m_AbsoluteRect.w;
-		float yMin = o->m_Impl->m_AbsoluteRect.y;
-		float yMax = o->m_Impl->m_AbsoluteRect.y + o->m_Impl->m_AbsoluteRect.h;
+		float xMin = o->m_Impl->AbsRect().x;
+		float xMax = o->m_Impl->AbsRect().x + o->m_Impl->AbsRect().w;
+		float yMin = o->m_Impl->AbsRect().y;
+		float yMax = o->m_Impl->AbsRect().y + o->m_Impl->AbsRect().h;
 
 		if (data.size() > ((xMax - xMin) * 4))
 			throw GUIError(o->GetDebugName(), "Cannot render large buffers yet");
@@ -103,7 +103,7 @@ namespace cee::gui {
 	}
 
 	Rect Plot::Clip() const {
-		return m_Impl->m_AbsoluteRect;
+		return m_Impl->AbsRect();
 	}
 
 	Size Plot::OnMeasure(const Constraints &c) {
@@ -119,16 +119,16 @@ namespace cee::gui {
 			m_DataStale = false;
 		}
 
-		m_Impl->ctx->UseShader(Context::GuiShader::Flat);
+		m_Impl->Ctx().UseShader(Context::GuiShader::Flat);
 
 		if (m_LineBreakPos > m_LineBreakWidth)
-			m_Impl->ctx->DrawPolyLine(
+			m_Impl->Ctx().DrawPolyLine(
 					std::span(m_Points.begin(),
 						m_Points.begin() + m_LineBreakPos),
 					2.f, m_Color);
 
 		if (m_Points.begin() + m_LineBreakPos + m_LineBreakWidth < m_Points.end())
-			m_Impl->ctx->DrawPolyLine(
+			m_Impl->Ctx().DrawPolyLine(
 					std::span(m_Points.begin() + m_LineBreakPos + m_LineBreakWidth,
 						m_Points.end()),
 					2.f, m_Color);

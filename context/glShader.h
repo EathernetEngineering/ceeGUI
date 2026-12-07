@@ -32,7 +32,11 @@ namespace cee::gui {
 		virtual ~GLShader();
 
 		virtual void Bind() override;
-		virtual void SetUniform(const std::string& name, const glm::mat4& value) override;
+		virtual void SetUniform(const std::string &name, float value) override;
+		virtual void SetUniform(const std::string &name, const glm::vec2 &value) override;
+		virtual void SetUniform(const std::string &name, const glm::vec3 &value) override;
+		virtual void SetUniform(const std::string &name, const glm::vec4 &value) override;
+		virtual void SetUniform(const std::string &name, const glm::mat4 &value) override;
 
 	private:
 		int GetUniformLocation(const std::string& name);

@@ -41,9 +41,9 @@ namespace cee::gui {
 	}
 
 	void Image::OnRender() {
-		m_Impl->ctx->UseShader(Context::GuiShader::Texture);
+		m_Impl->Ctx().UseShader(Context::GuiShader::Texture);
 		m_Texture->Bind();
-		m_Impl->ctx->DrawRect(m_Impl->m_AbsoluteRect, { 1.f, 1.f, 1.f, 1.f });
+		m_Impl->Ctx().DrawRect(m_Impl->AbsRect(), { 1.f, 1.f, 1.f, 1.f });
 	}
 }
 

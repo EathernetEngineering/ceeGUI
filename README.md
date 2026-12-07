@@ -1,5 +1,6 @@
 # ceeGUI
 An immediate mode GUI library for C++ applications.
+### SUBJECT TO FREQUENT BREAKING CHANGES AS THIS IS EARLY IN DEVELOPMENT
 
 ## Features
 Widget based gui building

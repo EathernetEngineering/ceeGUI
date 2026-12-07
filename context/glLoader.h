@@ -239,6 +239,13 @@ typedef void(*PFN_GLLINKPROGRAM)(GLuint program);
 typedef void(*PFN_GLSHADERSOURCE)(GLuint shader, GLsizei count, const GLchar *const *string, const GLint *length);
 typedef void(*PFN_GLUSEPROGRAM)(GLuint program);
 typedef void(*PFN_GLUNIFORM1I)(GLint location, GLint v0);
+typedef void(*PFN_GLUNIFORM2I)(GLint location, GLint v0, GLint v1);
+typedef void(*PFN_GLUNIFORM3I)(GLint location, GLint v0, GLint v1, GLint v2);
+typedef void(*PFN_GLUNIFORM4I)(GLint location, GLint v0, GLint v1, GLint v2, GLint v3);
+typedef void(*PFN_GLUNIFORM1F)(GLint location, GLfloat v0);
+typedef void(*PFN_GLUNIFORM2F)(GLint location, GLfloat v0, GLfloat v1);
+typedef void(*PFN_GLUNIFORM3F)(GLint location, GLfloat v0, GLfloat v1, GLfloat v2);
+typedef void(*PFN_GLUNIFORM4F)(GLint location, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3);
 typedef void(*PFN_GLUNIFORMMATRIX4FV)(GLint location, GLsizei count, GLboolean transpose, const GLfloat *value);
 typedef void(*PFN_GLVERTEXATTRIBPOINTER)(GLuint index, GLint size, GLenum tpye, GLboolean normalized, GLsizei stride, const void *pointer);
 #ifdef GL_GLEXT_PROTOTYPES
@@ -265,6 +272,13 @@ void glLinkProgram(GLuint program);
 void glShaderSource(GLuint shader, GLsizei count, const GLchar *const *string, const GLint *length);
 void glUseProgram(GLuint program);
 void glUniform1i(GLint location, GLint v0);
+void glUniform2i(GLint location, GLint v0, GLint v1);
+void glUniform3i(GLint location, GLint v0, GLint v1, GLint v2);
+void glUniform4i(GLint location, GLint v0, GLint v1, GLint v2, GLint v3);
+void glUniform1f(GLint location, GLfloat v0);
+void glUniform2f(GLint location, GLfloat v0, GLfloat v1);
+void glUniform3f(GLint location, GLfloat v0, GLfloat v1, GLfloat v2);
+void glUniform4f(GLint location, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3);
 void glUniformMatrix4fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat *value);
 void glVertexAttribPointer(GLuint index, GLint size, GLenum tpye, GLboolean normalized, GLsizei stride, const void *pointer);
 #endif
@@ -448,6 +462,13 @@ extern PFN_GLTEXIMAGE2D ceegui_glTexImage2D;
 extern PFN_GLTEXPARAMETERI ceegui_glTexParameteri;
 extern PFN_GLTEXSUBIMAGE2D ceegui_glTexSubImage2D;
 extern PFN_GLUNIFORM1I ceegui_glUniform1i;
+extern PFN_GLUNIFORM2I ceegui_glUniform2i;
+extern PFN_GLUNIFORM3I ceegui_glUniform3i;
+extern PFN_GLUNIFORM4I ceegui_glUniform4i;
+extern PFN_GLUNIFORM1F ceegui_glUniform1f;
+extern PFN_GLUNIFORM2F ceegui_glUniform2f;
+extern PFN_GLUNIFORM3F ceegui_glUniform3f;
+extern PFN_GLUNIFORM4F ceegui_glUniform4f;
 extern PFN_GLUNIFORMMATRIX4FV ceegui_glUniformMatrix4fv;
 extern PFN_GLUSEPROGRAM ceegui_glUseProgram;
 extern PFN_GLVERTEXATTRIBPOINTER ceegui_glVertexAttribPointer;
@@ -512,6 +533,13 @@ extern PFN_GLVIEWPORT ceegui_glViewport;
 #define glTexParameteri ceegui_glTexParameteri
 #define glTexSubImage2D ceegui_glTexSubImage2D
 #define glUniform1i ceegui_glUniform1i
+#define glUniform2i ceegui_glUniform2i
+#define glUniform3i ceegui_glUniform3i
+#define glUniform4i ceegui_glUniform4i
+#define glUniform1f ceegui_glUniform1f
+#define glUniform2f ceegui_glUniform2f
+#define glUniform3f ceegui_glUniform3f
+#define glUniform4f ceegui_glUniform4f
 #define glUniformMatrix4fv ceegui_glUniformMatrix4fv
 #define glUseProgram ceegui_glUseProgram
 #define glVertexAttribPointer ceegui_glVertexAttribPointer

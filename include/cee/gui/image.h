@@ -50,9 +50,7 @@ namespace cee::gui {
 		std::unique_ptr<class Texture> m_Texture;
 
 	public:
-		template<typename T, typename ...Args>
-		requires std::derived_from<T, Object>
-		friend std::unique_ptr<T> CreateObject(Args &&...args);
+		friend class Object;
 	};
 }
 

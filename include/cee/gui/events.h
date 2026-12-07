@@ -21,17 +21,36 @@
 
 #include <cee/gui/keycodes.h>
 
+#include <concepts>
+#include <memory>
+
 namespace cee::gui {
 	enum EventCategory {
-		INPUT_EVENT    = (1 << 1),
-		MOUSE_EVENT    = (1 << 2),
-		KEYBOARD_EVENT = (1 << 3),
+		INVALID_EVENT      = 0,
+		INPUT_EVENT        = (1 << 0),
+		GUI_EVENT          = (1 << 1),
+		// Input Events
+		MOUSE_EVENT        = (1 << 2),
+		KEYBOARD_EVENT     = (1 << 3),
+		// GUI Events
+		FOCUS_EVENT = (1 << 4)
 	};
 
 	enum class EventType {
+		// Input Events
 		MouseMoved = 0, MouseButtonDown, MouseButtonUp, MouseScroll,
 		KeyDown, KeyTyped, KeyUp, KeyRepeat,
+		// GUI Events
+		FocusGained, FocusLost
 	};
+
+	enum EventResult {
+		EVENT_IGNORED    = 0,
+		EVENT_HANDLED    = 1,
+		EVENT_PROPAGATED = 2
+	};
+
+	class Object;
 
 	class InputEvent {
 	public:
@@ -46,22 +65,33 @@ namespace cee::gui {
 	};
 
 	class UIEvent {
+	protected:
+		UIEvent(std::shared_ptr<Object> obj)
+		 : m_Object(obj) { }
 	public:
-		virtual EventCategory GetCategory() = 0;
-		virtual EventType GetType() = 0;
+		virtual EventCategory GetCategory() const = 0;
+		virtual EventType GetType() const = 0;
 
 		bool IsHandled() const { return m_Handled; }
 		void SetHandled(bool handled) { m_Handled = handled; }
 
+		template<typename T = Object>
+		requires std::derived_from<T, Object>
+		T& GetObject() { return dynamic_cast<T&>(*m_Object); }
+
+		template<typename T = Object>
+		requires std::derived_from<T, Object>
+		const T& GetObject() const { return dynamic_cast<const T&>(*m_Object); }
+
 	private:
+		std::shared_ptr<Object> m_Object;
 		bool m_Handled = false;
 	};
 
 	class MouseMovedEvent : public InputEvent {
 	public:
 		MouseMovedEvent(float x, float y)
-		 : m_X(x), m_Y(y) {
-		}
+		 : m_X(x), m_Y(y) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -72,11 +102,11 @@ namespace cee::gui {
 			return EventType::MouseMoved;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::MOUSE_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::MouseMoved;
 		}
 
@@ -89,9 +119,8 @@ namespace cee::gui {
 
 	class MouseButtonDownEvent : public InputEvent {
 	public:
-		MouseButtonDownEvent(MouseButton button)
-		 : m_Button(button) {
-		}
+		MouseButtonDownEvent(MouseButton button, float x, float y)
+		 : m_Button(button), m_X(x), m_Y(y) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -102,25 +131,27 @@ namespace cee::gui {
 			return EventType::MouseButtonDown;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::MOUSE_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::MouseButtonDown;
 		}
 
 		MouseButton GetButton() const { return m_Button; }
+		float GetX() const { return m_X; }
+		float GetY() const { return m_Y; }
 
 	private:
 		const MouseButton m_Button;
+		const float m_X, m_Y;
 	};
 
 	class MouseButtonUpEvent : public InputEvent {
 	public:
-		MouseButtonUpEvent(MouseButton button)
-		 : m_Button(button) {
-		}
+		MouseButtonUpEvent(MouseButton button, float x, float y)
+		 : m_Button(button), m_X(x), m_Y(y) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -131,25 +162,27 @@ namespace cee::gui {
 			return EventType::MouseButtonUp;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::MOUSE_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::MouseButtonUp;
 		}
 
 		MouseButton GetButton() const { return m_Button; }
+		float GetX() const { return m_X; }
+		float GetY() const { return m_Y; }
 
 	private:
 		const MouseButton m_Button;
+		const float m_X, m_Y;
 	};
 
 	class MouseScrolledEvent : public InputEvent {
 	public:
-		MouseScrolledEvent(float x, float y)
-		 : m_X(x), m_Y(y) {
-		}
+		MouseScrolledEvent(float x, float y, float cursorX, float cursorY)
+		 : m_X(x), m_Y(y), m_CursorX(cursorX), m_CursorY(cursorY) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -160,26 +193,28 @@ namespace cee::gui {
 			return EventType::MouseScroll;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::MOUSE_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::MouseScroll;
 		}
 
 		float GetX() const { return m_X; }
 		float GetY() const { return m_Y; }
+		float GetCursorX() const { return m_CursorX; }
+		float GetCursorY() const { return m_CursorY; }
 
 	private:
 		const float m_X, m_Y;
+		const float m_CursorX, m_CursorY;
 	};
 
 	class KeyDownEvent : public InputEvent {
 	public:
 		KeyDownEvent(Key button)
-		 : m_Button(button) {
-		}
+		 : m_Button(button) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -190,11 +225,11 @@ namespace cee::gui {
 			return EventType::KeyDown;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::KEYBOARD_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::KeyDown;
 		}
 
@@ -207,8 +242,7 @@ namespace cee::gui {
 	class KeyTypedEvent : public InputEvent {
 	public:
 		KeyTypedEvent(Key button)
-		 : m_Button(button) {
-		}
+		 : m_Button(button) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -219,11 +253,11 @@ namespace cee::gui {
 			return EventType::KeyTyped;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::KEYBOARD_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::KeyTyped;
 		}
 
@@ -236,8 +270,7 @@ namespace cee::gui {
 	class KeyUpEvent : public InputEvent {
 	public:
 		KeyUpEvent(Key button)
-		 : m_Button(button) {
-		}
+		 : m_Button(button) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -248,11 +281,11 @@ namespace cee::gui {
 			return EventType::KeyUp;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::KEYBOARD_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::KeyUp;
 		}
 
@@ -265,8 +298,7 @@ namespace cee::gui {
 	class KeyRepeatEvent : public InputEvent {
 	public:
 		KeyRepeatEvent(Key button, int count)
-		 : m_Button(button), m_Count(count) {
-		}
+		 : m_Button(button), m_Count(count) { }
 
 	public:
 		virtual EventCategory GetCategory() const override {
@@ -277,11 +309,11 @@ namespace cee::gui {
 			return EventType::KeyRepeat;
 		}
 
-		static EventCategory StaticGetCategory() {
+		static consteval EventCategory StaticGetCategory() {
 			return EventCategory(EventCategory::INPUT_EVENT | EventCategory::KEYBOARD_EVENT);
 		}
 
-		static EventType StaticGetType() {
+		static consteval EventType StaticGetType() {
 			return EventType::KeyRepeat;
 		}
 
@@ -291,6 +323,52 @@ namespace cee::gui {
 	private:
 		const Key m_Button;
 		const int m_Count;
+	};
+
+	class FocusGainedEvent : public UIEvent {
+	public:
+		FocusGainedEvent(std::shared_ptr<Object> obj)
+		 : UIEvent(obj) { }
+
+	public:
+		virtual EventCategory GetCategory() const override {
+			return EventCategory(EventCategory::GUI_EVENT | EventCategory::FOCUS_EVENT);
+		}
+
+		virtual EventType GetType() const override {
+			return EventType::FocusGained;
+		}
+
+		static consteval EventCategory StaticGetCategory() {
+			return EventCategory(EventCategory::GUI_EVENT | EventCategory::FOCUS_EVENT);
+		}
+
+		static consteval EventType StaticGetType() {
+			return EventType::FocusGained;
+		}
+	};
+
+	class FocusLostEvent : public UIEvent {
+	public:
+		FocusLostEvent(std::shared_ptr<Object> obj)
+		 : UIEvent(obj) { }
+
+	public:
+		virtual EventCategory GetCategory() const override {
+			return EventCategory(EventCategory::GUI_EVENT | EventCategory::FOCUS_EVENT);
+		}
+
+		virtual EventType GetType() const override {
+			return EventType::FocusLost;
+		}
+
+		static consteval EventCategory StaticGetCategory() {
+			return EventCategory(EventCategory::GUI_EVENT | EventCategory::FOCUS_EVENT);
+		}
+
+		static consteval EventType StaticGetType() {
+			return EventType::FocusLost;
+		}
 	};
 }
 

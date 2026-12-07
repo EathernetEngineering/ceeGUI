@@ -17,19 +17,20 @@
  */
 
 #include <object_impl.h>
-#include <cee/log/log.h>
 
 #include <algorithm>
 
 namespace cee::gui {
-	Object::Impl::Impl(Object &obj) : obj(obj) {
+	std::shared_ptr<Context> Object::Impl::s_Context = nullptr;
+
+	Object::Impl::Impl(Object &obj) : m_Object(obj) {
 	}
 
 	Size Object::Impl::Measure(const Constraints &c) {
 		if (!m_Enabled)
 			return { 0.f, 0.f };
 
-		m_Desired = obj.OnMeasure(c);
+		m_Desired = m_Object.OnMeasure(c);
 		return m_Desired;
 	}
 
@@ -44,7 +45,7 @@ namespace cee::gui {
 			rect.w,
 			rect.h
 		};
-		obj.OnArrange();
+		m_Object.OnArrange();
 	}
 
 	void Object::Impl::RenderTree() {
@@ -52,80 +53,143 @@ namespace cee::gui {
 			return;
 
 		if (m_ShouldShow) {
-			if (obj.HasClip()) {
-				auto clip = obj.Clip();
-				ctx->PushClip({ clip.x, clip.y, clip.w, clip.h });
+			if (m_Object.HasClip()) {
+				auto clip = m_Object.Clip();
+				s_Context->PushClip({ clip.x, clip.y, clip.w, clip.h });
 			}
-			if (obj.HasTransform()) {
-				ctx->PushTransform(obj.Transform());
+			if (m_Object.HasTransform()) {
+				s_Context->PushTransform(m_Object.Transform());
 			}
-			obj.OnRender();
+			m_Object.OnRender();
 		}
 
-		obj.RenderChildren();
+		m_Object.RenderChildren();
 
 		if (m_ShouldShow) {
-			if (obj.HasTransform()) {
-				ctx->PopTransform();
+			if (m_Object.HasTransform()) {
+				s_Context->PopTransform();
 			}
-			if (obj.HasClip()) {
-				ctx->PopClip();
+			if (m_Object.HasClip()) {
+				s_Context->PopClip();
 			}
 		}
 	}
 
+	void Object::Impl::SetContext(std::shared_ptr<Context> ctx) {
+		s_Context = ctx;
+	}
+
+	void Object::Impl::ResetContext() {
+		s_Context.reset();
+	}
 
 	void Object::ImplDeleter::operator()(Impl *p) {
 		delete p;
 	}
 
-	Object::Object() {
-		m_Impl = std::unique_ptr<Impl, ImplDeleter>(new Impl(*this));
+	Object::Object()
+	 : m_Impl(new Impl(*this)) { }
+
+	Object::~Object() {
+		if (HasChildren()) {
+			for (auto &child : m_Impl->Children()) {
+				child->m_Impl->Parent().reset();
+			}
+		}
 	}
 
 	void Object::Enable(bool enabled) {
-		m_Impl->m_Enabled = enabled;
+		m_Impl->Enabled(enabled);
 	}
 
 	void Object::Show(bool show) {
-		m_Impl->m_ShouldShow = show;
+		m_Impl->Show(show);
 	}
 
 	bool Object::IsEnabled() const {
-		return m_Impl->m_Enabled;
+		return m_Impl->Enabled();
 	}
 
 	bool Object::IsShown() const {
-		return m_Impl->m_ShouldShow;
+		return m_Impl->Show();
 	}
 
-	bool Object::HasChildren() const {
-		return m_Impl->m_Children.size() > 0;
-	}
-
-	void Object::AddChild(Object *child) {
-		if (child == this)
+	void Object::AddChild(std::shared_ptr<Object> child) {
+		if (child.get() == this)
 			throw ObjectError(m_DebugName, "object cannot be it's own parent");
 		if (CanHaveChildren() == false)
 			throw ObjectError(m_DebugName, "object cannot have children");
 
-		m_Impl->m_Children.push_back(child);
+		m_Impl->Children().push_back(child);
+		child->m_Impl->Parent(weak_from_this());
 	}
 
-	void Object::RemoveChild(Object *child) {
+	void Object::RemoveChild(std::shared_ptr<Object> child) {
 		if (CanHaveChildren() == false) {
 			throw ObjectError(m_DebugName, "Object cannot have children");
 		}
-		auto it = std::find(m_Impl->m_Children.begin(), m_Impl->m_Children.end(), child);
-		if (it != m_Impl->m_Children.end()) {
-			m_Impl->m_Children.erase(it);
+		auto it = std::find(m_Impl->Children().begin(), m_Impl->Children().end(), child);
+		if (it != m_Impl->Children().end()) {
+			(*it)->m_Impl->Parent().reset();
+			m_Impl->Children().erase(it);
 		}
 	}
 
+	bool Object::HasChildren() const {
+		return m_Impl->HasChildren();
+	}
+
 	void Object::RenderChildren() {
-		for (const auto& child : m_Impl->m_Children) {
+		for (const auto &child : m_Impl->Children()) {
 			child->m_Impl->RenderTree();
 		}
+	}
+
+	bool Object::HitTest(float x, float y) const {
+		if (x >= m_Impl->AbsRect().x &&
+				y >= m_Impl->AbsRect().y &&
+				x <= m_Impl->AbsRect().x + m_Impl->AbsRect().w &&
+				y <= m_Impl->AbsRect().y + m_Impl->AbsRect().h)
+			return true;
+		return false;
+	}
+
+	std::shared_ptr<Object> Object::FindObject(float x, float y) {
+		for (auto it = m_Impl->Children().rbegin();
+				it != m_Impl->Children().rend();
+				it++) {
+			auto obj = (*it)->FindObject(x, y);
+			if (obj)
+				return obj;
+		}
+		if (HitTest(x, y))
+			return shared_from_this();
+		return nullptr;
+	}
+
+	std::shared_ptr<const Object> Object::FindObject(float x, float y) const {
+		for (auto it = m_Impl->Children().crbegin();
+				it != m_Impl->Children().crend();
+				it++) {
+			auto obj = (*it)->FindObject(x, y);
+			if (obj)
+				return obj;
+		}
+		if (HitTest(x, y))
+			return shared_from_this();
+		return nullptr;
+	}
+
+	EventResult Object::OnEvent(InputEvent &e) {
+		if (m_Impl->Parent().expired())
+			return EVENT_IGNORED;
+		return m_Impl->Parent().lock()->OnEvent(e);
+	}
+
+	EventResult Object::OnUIEvent(UIEvent &e) {
+		if (m_Impl->Parent().expired())
+			return EVENT_IGNORED;
+		return m_Impl->Parent().lock()->OnUIEvent(e);
 	}
 }
 

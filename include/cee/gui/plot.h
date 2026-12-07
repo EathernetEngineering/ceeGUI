@@ -21,6 +21,8 @@
 
 #include <cee/gui/widget.h>
 
+#include <vector>
+
 namespace cee::gui {
 	class Plot : public Widget {
 	protected:
@@ -62,9 +64,7 @@ namespace cee::gui {
 		bool m_DataStale = true;
 
 	public:
-		template<typename T, typename ...Args>
-		requires std::derived_from<T, Object>
-		friend std::unique_ptr<T> CreateObject(Args &&...args);
+		friend class Object;
 	};
 }
 

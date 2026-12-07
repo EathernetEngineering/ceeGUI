@@ -42,17 +42,35 @@ namespace cee::gui {
 		m_FontManager.reset();
 	}
 
-	void Context::SetViewport(const Size &viewport) {
-		if (viewport.w == m_Viewport.w && viewport.h == m_Viewport.h)
+	EventResult Context::ForwardEvent(InputEvent &e, std::shared_ptr<const Object> obj) {
+		EventResult result = EVENT_IGNORED;
+		std::shared_ptr<Object> mouseFocus;
+		std::shared_ptr<Object> keyboardFocus;
+		if (!m_CursorFocus.expired()) {
+			mouseFocus = m_CursorFocus.lock();
+			if (mouseFocus.get() != obj.get()) {
+				mouseFocus->OnEvent(e);
+				result = EVENT_PROPAGATED;
+			}
+		}
+		if (!m_KeyboardFocus.expired()) {
+			keyboardFocus = m_KeyboardFocus.lock();
+			if (keyboardFocus.get() != obj.get() &&
+					keyboardFocus.get() != mouseFocus.get()) {
+				keyboardFocus->OnEvent(e);
+				result = EVENT_PROPAGATED;
+			}
+		}
+		return result;
+	}
+
+	void Context::SetViewport(const Rect &viewport) {
+		if (viewport == m_Viewport)
 			return;
 
 		m_Viewport = viewport;
-		m_Projection = glm::ortho(0.f, m_Viewport.w, m_Viewport.h, 0.f);
-		Rect &baseClip = m_ClipStack.top();
-		baseClip.x = 0;
-		baseClip.y = 0;
-		baseClip.w = viewport.w;
-		baseClip.h = viewport.h;
+		m_Projection = glm::ortho(m_Viewport.x, m_Viewport.w, m_Viewport.h, m_Viewport.y);
+		m_ClipStack.top() = viewport;
 	}
 
 	void Context::PushClip(const Rect &clip) {
@@ -119,10 +137,131 @@ namespace cee::gui {
 		m_Triangles.indices[m_Triangles.indexCount++] = m_Triangles.vertexCount - 1;
 	}
 
-	void Context::DrawRect(const Rect& rect, const Color& color) {
-		if (m_Rects.vertexCount + 4 > BATCH_MAX_VERTICES) {
+	void Context::DrawBorders(const Rect &rect, float borderWidth, const Color& borderColor) {
+		if (m_Rects.vertexCount + 4 * 4 > BATCH_MAX_VERTICES)
 			FlushRects();
-		}
+
+		// Bottom
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x, rect.y, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w, rect.y, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w, rect.y + borderWidth, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 0.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x, rect.y + borderWidth, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 0.f }
+		};
+
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 3;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 1;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+
+		// Right
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w - borderWidth, rect.y, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w, rect.y, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w - borderWidth, rect.y + rect.h, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 0.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w, rect.y + rect.h, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 0.f }
+		};
+
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 3;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 1;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+
+		// Top
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x, rect.y + rect.h - borderWidth, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w, rect.y + rect.h - borderWidth, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + rect.w, rect.y + rect.h, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 0.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x, rect.y + rect.h, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 0.f }
+		};
+
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 3;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 1;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+
+		// Left
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x, rect.y, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + borderWidth, rect.y, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 1.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x + borderWidth, rect.y + rect.h, 0.0f, 1.0f },
+			borderColor,
+			{ 0.f, 0.f }
+		};
+		m_Rects.vertices[m_Rects.vertexCount++] = {
+			{ rect.x, rect.y + rect.h, 0.0f, 1.0f },
+			borderColor,
+			{ 1.f, 0.f }
+		};
+
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 3;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 1;
+		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+	}
+
+	void Context::DrawRect(const Rect& rect, const Color& color) {
+		if (m_Rects.vertexCount + 4 > BATCH_MAX_VERTICES)
+			FlushRects();
+
 		m_Rects.vertices[m_Rects.vertexCount++] = {
 			{ rect.x, rect.y, 0.0f, 1.0f },
 			color,
@@ -149,6 +288,7 @@ namespace cee::gui {
 		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 2;
 		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 1;
 		m_Rects.indices[m_Rects.indexCount++] = m_Rects.vertexCount - 4;
+
 	}
 
 	void Context::DrawLine(const Point &p1, const Point &p2, float width, const Color &color)
@@ -338,8 +478,8 @@ namespace cee::gui {
 		}
 	}
 
-	std::unique_ptr<Context> Context::Create(log::DispatcherRef logDispatcher, log::Level logLevel) {
-		return std::make_unique<GLContext>(logDispatcher, logLevel);
+	std::shared_ptr<Context> Context::Create(log::DispatcherRef logDispatcher, log::Level logLevel) {
+		return std::make_shared<GLContext>(logDispatcher, logLevel);
 	}
 }
 

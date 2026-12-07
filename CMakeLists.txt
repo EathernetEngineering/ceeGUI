@@ -78,9 +78,10 @@ if (NOT TARGET glm::glm)
 	endif ()
 endif (NOT TARGET glm::glm)
 
-option(CEE_GUI_INSTALL "Install ceeGUI" OFF)
+option(CEE_GUI_BUILD_OPENGL "Build with OpenGL" ON)
 option(CEE_BUILD_TESTS "Build tests" OFF)
 option(CEE_USE_ASAN "Build with address sanitizer" OFF)
+option(CEE_GUI_INSTALL "Install ceeGUI" OFF)
 
 if (CEE_GUI_INSTALL)
 	set(CEE_CORE_INSTALL ON)
@@ -90,10 +91,12 @@ enable_testing()
 
 list(APPEND GUI_PRIVATE_INCLUDEDIRS /usr/include ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
 list(APPEND GUI_LIBRARYDIRS /usr/lib)
-list(APPEND GUI_LIBRARIES glad glm::glm cee::ceeCore Freetype::Freetype)
+list(APPEND GUI_LIBRARIES glm::glm cee::ceeCore Freetype::Freetype)
+list(APPEND GUI_DEFINES)
 
 list(APPEND GUI_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/box.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/button.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/context/context.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/context/shader.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/context/texture.cpp
@@ -106,7 +109,7 @@ list(APPEND GUI_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/text.cpp
 )
 
-if (TRUE)
+if (CEE_GUI_BUILD_OPENGL)
 	list(APPEND GUI_SOURCES
 		${CMAKE_CURRENT_SOURCE_DIR}/context/glCtx.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/context/glLoader.cpp

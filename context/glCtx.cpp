@@ -119,9 +119,8 @@ namespace cee::gui {
 	}
 
 	void GLContext::UseShader(GuiShader shader) {
-		if (shader == m_CurrentShader)
-			return;
-		Flush();
+		if (shader != m_CurrentShader)
+			Flush();
 		switch (shader) {
 			case GuiShader::Flat:
 				m_QuadFlatShader->Bind();

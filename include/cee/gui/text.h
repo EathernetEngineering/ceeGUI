@@ -19,11 +19,8 @@
 #ifndef CEE_GUI_TEXT_H_
 #define CEE_GUI_TEXT_H_
 
-#include <cee/gui/widget.h>
-
 #include <cee/font/fonts.h>
-
-#include <glm/vec4.hpp>
+#include <cee/gui/widget.h>
 
 namespace cee::gui {
 	class Text : public Widget {
@@ -57,9 +54,7 @@ namespace cee::gui {
 		Color m_Color;
 
 	public:
-		template<typename T, typename ...Args>
-		requires std::derived_from<T, Object>
-		friend std::unique_ptr<T> CreateObject(Args &&...args);
+		friend class Object;
 	};
 }
 

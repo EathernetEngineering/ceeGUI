@@ -59,13 +59,26 @@ namespace gui {
 		virtual void BeginFrame() = 0;
 		virtual void EndFrame() = 0;
 
-		void SetViewport(const Size &viewport);
+		void CaptureCursorFocus(std::shared_ptr<Object> obj) { m_CursorFocus = obj; }
+		std::weak_ptr<Object> GetCursorFocus() { return m_CursorFocus; }
+		std::weak_ptr<const Object> GetCursorFocus() const { return m_CursorFocus; }
+		void ReleaseCursorFocus() { m_CursorFocus.reset(); }
+
+		void CaptureKeyboardFocus(std::shared_ptr<Object> obj) { m_KeyboardFocus = obj; }
+		std::weak_ptr<Object> GetKeyboardFocus() { return m_KeyboardFocus; }
+		std::weak_ptr<const Object> GetKeyboardFocus() const { return m_KeyboardFocus; }
+		void ReleaseKeyboardFocus() { m_KeyboardFocus.reset(); }
+
+		EventResult ForwardEvent(InputEvent &e, std::shared_ptr<const Object> obj);
+
+		void SetViewport(const Rect &viewport);
 
 		void PushClip(const Rect &clip);
 		void PopClip();
 		void PushTransform(const Size &transform);
 		void PopTransform();
 
+		void DrawBorders(const Rect &rect, float borderWidth, const Color& borderColor = { 1.f, 1.f, 1.f, 1.f });
 		void DrawTriangle(const Point &a, const Point &b, const Point &c, const Color &color);
 		void DrawRect(const Rect &rect, const Color &color);
 		void DrawLine(const Point &p1, const Point &p2, float width, const Color &color);
@@ -82,6 +95,9 @@ namespace gui {
 
 		const glm::mat4& GetProjection() const { return m_Projection; }
 		font::Font *GetDefaultFont() const { return m_Fonts[0].get(); };
+
+		log::Logger &GetLogger() { return m_Logger; }
+		const log::Logger &GetLogger() const { return m_Logger; }
 
 	protected:
 		struct TriangleBatch {
@@ -132,12 +148,12 @@ namespace gui {
 		virtual void InvalidateAtlasTexture(AtlasTexture& tex) = 0;
 
 	public:
-		static std::unique_ptr<Context> Create(log::DispatcherRef logDispatcher, log::Level logLevel);
+		static std::shared_ptr<Context> Create(log::DispatcherRef logDispatcher, log::Level logLevel);
 
 	protected:
 		log::Logger m_Logger;
 		std::unique_ptr<font::FontManager> m_FontManager;
-		Size m_Viewport;
+		Rect m_Viewport;
 		glm::mat4 m_Projection;
 		TriangleBatch m_Triangles;
 		RectBatch m_Rects;
@@ -150,6 +166,9 @@ namespace gui {
 		std::vector<std::shared_ptr<font::Font>> m_Fonts;
 		std::stack<Size> m_TransformStack;
 		std::stack<Rect> m_ClipStack;
+
+		std::weak_ptr<Object> m_CursorFocus{};
+		std::weak_ptr<Object> m_KeyboardFocus{};
 	};
 }
 }

@@ -20,7 +20,6 @@
 #define CEE_GRID_LAYOUT_H_
 
 #include <cee/gui/layout.h>
-#include <cee/gui/widget.h>
 
 namespace cee::gui {
 	class GridLayout : public Layout {
@@ -28,12 +27,10 @@ namespace cee::gui {
 		GridLayout() = default;
 		virtual ~GridLayout() = default;
 
-		// void AddWigdet(std::shared_ptr<Widget> widget, int row, int column);
+		// void AddWigdet(std::shared_ptr<Object> widget, int row, int column);
 
 	public:
-		template<typename T, typename ...Args>
-		requires std::derived_from<T, Object>
-		friend std::unique_ptr<T> CreateObject(Args &&...args);
+		friend class Object;
 	};
 }
 

@@ -67,9 +67,7 @@ namespace cee::gui {
 		std::optional<Color> m_Color;
 
 	public:
-		template<typename T, typename ...Args>
-		requires std::derived_from<T, Object>
-		friend std::unique_ptr<T> CreateObject(Args &&...args);
+		friend class Object;
 	};
 }
 

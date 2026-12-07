@@ -78,6 +78,13 @@ PFN_GLTEXIMAGE2D ceegui_glTexImage2D = NULL;
 PFN_GLTEXPARAMETERI ceegui_glTexParameteri = NULL;
 PFN_GLTEXSUBIMAGE2D ceegui_glTexSubImage2D = NULL;
 PFN_GLUNIFORM1I ceegui_glUniform1i = NULL;
+PFN_GLUNIFORM2I ceegui_glUniform2i = NULL;
+PFN_GLUNIFORM3I ceegui_glUniform3i = NULL;
+PFN_GLUNIFORM4I ceegui_glUniform4i = NULL;
+PFN_GLUNIFORM1F ceegui_glUniform1f = NULL;
+PFN_GLUNIFORM2F ceegui_glUniform2f = NULL;
+PFN_GLUNIFORM3F ceegui_glUniform3f = NULL;
+PFN_GLUNIFORM4F ceegui_glUniform4f = NULL;
 PFN_GLUNIFORMMATRIX4FV ceegui_glUniformMatrix4fv = NULL;
 PFN_GLUSEPROGRAM ceegui_glUseProgram = NULL;
 PFN_GLVERTEXATTRIBPOINTER ceegui_glVertexAttribPointer = NULL;
@@ -321,6 +328,34 @@ namespace cee::gui {
 
 		ceegui_glUniform1i = reinterpret_cast<PFN_GLUNIFORM1I>(proc("glUniform1i"));
 		if (!ceegui_glUniform1i)
+			--result;
+
+		ceegui_glUniform2i = reinterpret_cast<PFN_GLUNIFORM2I>(proc("glUniform2i"));
+		if (!ceegui_glUniform2i)
+			--result;
+
+		ceegui_glUniform3i = reinterpret_cast<PFN_GLUNIFORM3I>(proc("glUniform3i"));
+		if (!ceegui_glUniform3i)
+			--result;
+
+		ceegui_glUniform4i = reinterpret_cast<PFN_GLUNIFORM4I>(proc("glUniform4i"));
+		if (!ceegui_glUniform4i)
+			--result;
+
+		ceegui_glUniform1f = reinterpret_cast<PFN_GLUNIFORM1F>(proc("glUniform1f"));
+		if (!ceegui_glUniform1f)
+			--result;
+
+		ceegui_glUniform2f = reinterpret_cast<PFN_GLUNIFORM2F>(proc("glUniform2f"));
+		if (!ceegui_glUniform2f)
+			--result;
+
+		ceegui_glUniform3f = reinterpret_cast<PFN_GLUNIFORM3F>(proc("glUniform3f"));
+		if (!ceegui_glUniform3f)
+			--result;
+
+		ceegui_glUniform4f = reinterpret_cast<PFN_GLUNIFORM4F>(proc("glUniform4f"));
+		if (!ceegui_glUniform4f)
 			--result;
 
 		ceegui_glUniformMatrix4fv = reinterpret_cast<PFN_GLUNIFORMMATRIX4FV>(proc("glUniformMatrix4fv"));

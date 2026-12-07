@@ -44,7 +44,11 @@ namespace cee::gui {
 		virtual ~Shader();
 
 		virtual void Bind() = 0;
-		virtual void SetUniform(const std::string& name, const glm::mat4& value) = 0;
+		virtual void SetUniform(const std::string &name, float value) = 0;
+		virtual void SetUniform(const std::string &name, const glm::vec2 &value) = 0;
+		virtual void SetUniform(const std::string &name, const glm::vec3 &value) = 0;
+		virtual void SetUniform(const std::string &name, const glm::vec4 &value) = 0;
+		virtual void SetUniform(const std::string &name, const glm::mat4 &value) = 0;
 
 	public:
 		static std::unique_ptr<Shader> Create(std::string_view vertSrc, std::string_view fragSrc, log::Logger *logger);

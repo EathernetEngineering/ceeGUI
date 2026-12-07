@@ -26,7 +26,7 @@ namespace cee::gui {
 
 	Box::Box(float width, float height)
 	 : m_ExplicitSize(true), m_Color(std::nullopt) {
-		m_Impl->m_Desired = { width, height };
+		m_Impl->Desired({ width, height });
 	}
 
 	Box::Box(const Color &color)
@@ -35,7 +35,7 @@ namespace cee::gui {
 
 	Box::Box(float width, float height, const Color &color)
 	 : m_ExplicitSize(true), m_Color(color) {
-		m_Impl->m_Desired = { width, height };
+		m_Impl->Desired({ width, height });
 	}
 
 	void Box::Resize(float width, float height) {
@@ -44,15 +44,15 @@ namespace cee::gui {
 			return;
 		}
 		m_ExplicitSize = true;
-		m_Impl->m_Desired = { width, height };
+		m_Impl->Desired({ width, height });
 	}
 
 	Size Box::GetSize() const {
-		return m_Impl->m_Desired;
+		return m_Impl->Desired();
 	}
 
 	Rect Box::Clip() const {
-		return m_Impl->m_AbsoluteRect;
+		return m_Impl->AbsRect();
 	}
 
 	Size Box::OnMeasure(const Constraints &c) {
@@ -60,18 +60,18 @@ namespace cee::gui {
 			Constraints childConstraints = {
 				.minWidth = c.minWidth,
 				.minHeight = c.minHeight,
-				.maxWidth = std::min(c.maxWidth, m_Impl->m_Desired.w),
-				.maxHeight = std::min(c.maxHeight, m_Impl->m_Desired.h)
+				.maxWidth = std::min(c.maxWidth, m_Impl->Desired().w),
+				.maxHeight = std::min(c.maxHeight, m_Impl->Desired().h)
 			};
-			for (auto child : m_Impl->m_Children) {
-				GetImpl(child)->Measure(childConstraints);
+			for (auto child : m_Impl->Children()) {
+				GetImpl(child.get())->Measure(childConstraints);
 			}
-			return m_Impl->m_Desired;
+			return m_Impl->Desired();
 		}
 
 		Size desired = { 0.f, 0.f };
-		for (auto child : m_Impl->m_Children) {
-			Size childDesired = GetImpl(child)->Measure(c);
+		for (auto child : m_Impl->Children()) {
+			Size childDesired = GetImpl(child.get())->Measure(c);
 			if (m_StackDirection == StackDirection::Horizontal) {
 				desired.w += childDesired.w;
 				desired.h = std::max(desired.h, childDesired.h);
@@ -87,28 +87,28 @@ namespace cee::gui {
 	void Box::OnArrange() {
 		Rect childRect{};
 		Size translation = { 0.f, 0.f };
-		for (auto child : m_Impl->m_Children) {
+		for (auto child : m_Impl->Children()) {
 			if (m_StackDirection == StackDirection::Horizontal) {
 				childRect.x = translation.x;
 				childRect.y = translation.y;
-				childRect.w = GetImpl(child)->GetDesired().w;
-				childRect.h = GetImpl(child)->GetDesired().h;
-				translation.x += GetImpl(child)->GetDesired().w;
+				childRect.w = GetImpl(child.get())->GetDesired().w;
+				childRect.h = GetImpl(child.get())->GetDesired().h;
+				translation.x += GetImpl(child.get())->GetDesired().w;
 			} else {
 				childRect.x = translation.x;
 				childRect.y = translation.y;
-				childRect.w = GetImpl(child)->GetDesired().w;
-				childRect.h = GetImpl(child)->GetDesired().h;
-				translation.y += GetImpl(child)->GetDesired().h;
+				childRect.w = GetImpl(child.get())->GetDesired().w;
+				childRect.h = GetImpl(child.get())->GetDesired().h;
+				translation.y += GetImpl(child.get())->GetDesired().h;
 			}
-			GetImpl(child)->Arrange(childRect, m_Impl->m_AbsoluteRect);
+			GetImpl(child.get())->Arrange(childRect, m_Impl->AbsRect());
 		}
 	}
 	
 	void Box::OnRender() {
 		if (m_Color.has_value()) {
-			m_Impl->ctx->UseShader(Context::GuiShader::Flat);
-			m_Impl->ctx->DrawRect(m_Impl->m_AbsoluteRect, m_Color.value());
+			m_Impl->Ctx().UseShader(Context::GuiShader::Flat);
+			m_Impl->Ctx().DrawRect(m_Impl->AbsRect(), m_Color.value());
 		}
 	}
 }

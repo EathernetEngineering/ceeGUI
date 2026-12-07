@@ -141,6 +141,30 @@ namespace gui {
 		glUseProgram(m_Program);
 	}
 
+	void GLShader::SetUniform(const std::string& name, float value) {
+		if (!m_Program)
+			return;
+		glUniform1f(GetUniformLocation(name), value);
+	}
+
+	void GLShader::SetUniform(const std::string& name, const glm::vec2& value) {
+		if (!m_Program)
+			return;
+		glUniform2f(GetUniformLocation(name), value.x, value.y);
+	}
+
+	void GLShader::SetUniform(const std::string& name, const glm::vec3& value) {
+		if (!m_Program)
+			return;
+		glUniform3f(GetUniformLocation(name), value.x, value.y, value.z);
+	}
+
+	void GLShader::SetUniform(const std::string& name, const glm::vec4& value) {
+		if (!m_Program)
+			return;
+		glUniform4f(GetUniformLocation(name), value.x, value.y, value.z, value.w);
+	}
+
 	void GLShader::SetUniform(const std::string& name, const glm::mat4& value) {
 		if (!m_Program)
 			return;

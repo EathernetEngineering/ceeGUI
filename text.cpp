@@ -26,7 +26,7 @@
 
 namespace cee::gui {
 	Rect Text::Clip() const {
-		return m_Impl->m_AbsoluteRect;
+		return m_Impl->AbsRect();
 	}
 
 	Size Text::OnMeasure(const Constraints &c) {
@@ -38,7 +38,7 @@ namespace cee::gui {
 			if (result.length == 0)
 				break;
 
-			const font::Glyph &glyph = m_Impl->ctx->GetDefaultFont()->TryLoadGlyph(result.codepoint, m_Size);
+			const font::Glyph &glyph = m_Impl->Ctx().GetDefaultFont()->TryLoadGlyph(result.codepoint, m_Size);
 			if (glyph.width + penX > c.maxWidth) {
 				penX = 0;
 				desired.w = c.maxWidth;
@@ -50,30 +50,30 @@ namespace cee::gui {
 		}
 
 		desired.w = std::max((float)penX, desired.w);
-		desired.h = lines * m_Impl->ctx->GetDefaultFont()->GetLineHeight(m_Size);
+		desired.h = lines * m_Impl->Ctx().GetDefaultFont()->GetLineHeight(m_Size);
 
 		return desired;
 	}
 	
 	void Text::OnRender() {
-		m_Impl->ctx->UseShader(Context::GuiShader::Text);
+		m_Impl->Ctx().UseShader(Context::GuiShader::Text);
 		font::Glyph glyph;
-		int penX = 0, penY = m_Impl->ctx->GetDefaultFont()->GetAscent(m_Size);
+		int penX = 0, penY = m_Impl->Ctx().GetDefaultFont()->GetAscent(m_Size);
 		Point glyphOrigin{};
 		for (size_t offset = 0; offset < m_Text.size();) {
 			Utf8Result result = decodeUtf8(m_Text.data() + offset, m_Text.size() - offset);
 			if (result.length == 0)
 				break;
 
-			glyph = m_Impl->ctx->GetDefaultFont()->TryLoadGlyph(result.codepoint, m_Size);
-			if (glyph.width + penX > m_Impl->m_Rect.w) {
+			glyph = m_Impl->Ctx().GetDefaultFont()->TryLoadGlyph(result.codepoint, m_Size);
+			if (glyph.width + penX > m_Impl->RelRect().w) {
 				penX = 0;
-				penY += m_Impl->ctx->GetDefaultFont()->GetLineHeight(m_Size);
+				penY += m_Impl->Ctx().GetDefaultFont()->GetLineHeight(m_Size);
 			}
-			glyphOrigin.x = m_Impl->m_AbsoluteRect.x + penX;
-			glyphOrigin.y = m_Impl->m_AbsoluteRect.y + penY;
+			glyphOrigin.x = m_Impl->AbsRect().x + penX;
+			glyphOrigin.y = m_Impl->AbsRect().y + penY;
 			if (glyph.width > 0)
-				m_Impl->ctx->DrawGlyph(glyphOrigin, m_Color, glyph);
+				m_Impl->Ctx().DrawGlyph(glyphOrigin, m_Color, glyph);
 			penX += glyph.advance;
 			penY += 0;
 
