@@ -22,8 +22,9 @@
 namespace cee::gui {
 	GLTexture::GLTexture(ImageFormat format,
 			int64_t width, int64_t height,
-			const void *data)
-	 : Texture(format, width, height), m_Texture(0u) {
+			const void *data,
+			log::LoggerRef logger)
+	 : Texture(format, width, height, logger), m_Texture(0u) {
 		glGenTextures(1, &m_Texture);
 		if (!m_Texture)
 			throw core::InternalError("Failed to generate texture");

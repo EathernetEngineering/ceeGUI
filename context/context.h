@@ -51,7 +51,7 @@ namespace gui {
 		};
 
 	protected:
-		Context(log::DispatcherRef logDispatcher, log::Level logLevel);
+		Context(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel);
 
 	public:
 		virtual ~Context();
@@ -96,8 +96,9 @@ namespace gui {
 		const glm::mat4& GetProjection() const { return m_Projection; }
 		font::Font *GetDefaultFont() const { return m_Fonts[0].get(); };
 
-		log::Logger &GetLogger() { return m_Logger; }
-		const log::Logger &GetLogger() const { return m_Logger; }
+		GUIRenderingBackend GetBackend() const { return m_RenderBackend; }
+		log::LoggerRef GetLogger() { return m_Logger; }
+		std::shared_ptr<const log::Logger> GetLogger() const { return m_Logger; }
 
 	protected:
 		struct TriangleBatch {
@@ -148,10 +149,10 @@ namespace gui {
 		virtual void InvalidateAtlasTexture(AtlasTexture& tex) = 0;
 
 	public:
-		static std::shared_ptr<Context> Create(log::DispatcherRef logDispatcher, log::Level logLevel);
+		static std::shared_ptr<Context> Create(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel);
 
 	protected:
-		log::Logger m_Logger;
+		log::LoggerRef m_Logger;
 		std::unique_ptr<font::FontManager> m_FontManager;
 		Rect m_Viewport;
 		glm::mat4 m_Projection;
@@ -160,6 +161,7 @@ namespace gui {
 		LineBatch m_Lines;
 		std::vector<TextBatch> m_Text;
 		std::vector<AtlasTexture> m_TextTextures;
+		GUIRenderingBackend m_RenderBackend;
 		GuiShader m_CurrentShader;
 
 	private:

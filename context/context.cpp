@@ -17,21 +17,25 @@
  */
 
 #include <context/context.h>
-#include <context/glCtx.h>
 #include <cee/core/profiler.h>
 #include <cee/gui/object.h>
+
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
+#include <context/glCtx.h>
+#else
+#error "No suitable backend for GUI Context"
+#endif
+
 
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace cee::gui {
-	Context::Context(log::DispatcherRef logDispatcher, log::Level logLevel)
-	 : m_Logger("GUI", logDispatcher) {
-		 m_Logger.SetLevel(logLevel);
+	Context::Context(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel)
+	 : m_Logger(std::make_shared<log::Logger>("GUI", logDispatcher)), m_RenderBackend(backend) {
+		 m_Logger->SetLevel(logLevel);
 		 m_FontManager = std::make_unique<font::FontManager>();
 		 m_FontManager->SetDPI(96);
 		 m_Fonts.emplace(m_Fonts.begin(), m_FontManager->CreateFont("/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf"));
-
-		m_CurrentShader = GuiShader::Flat;
 
 		m_Projection = glm::ortho(0.0f, 800.0f, 600.0f, 0.0f);
 		m_ClipStack.emplace();
@@ -478,8 +482,28 @@ namespace cee::gui {
 		}
 	}
 
-	std::shared_ptr<Context> Context::Create(log::DispatcherRef logDispatcher, log::Level logLevel) {
-		return std::make_shared<GLContext>(logDispatcher, logLevel);
+	std::shared_ptr<Context> Context::Create(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel) {
+		switch (backend) {
+			case GUI_NO_RENDER: {
+				log::Logger("GUI", logDispatcher).Error("Cannot initialise GUI with no renderer selected");
+				throw core::UsageError("Cannot initialise GUI with no renderer selected");
+			}
+
+			case GUI_OPENGL:
+			case GUI_OPENGL_ES:
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
+				return std::make_shared<GLContext>(backend, logDispatcher, logLevel);
+#endif
+			{
+				log::Logger("GUI", logDispatcher).Error("GUI OpenGL renderer selected but not built");
+				throw core::UsageError("GUI OpenGL renderer selected but not built");
+			}
+
+			default: {
+				log::Logger("GUI", logDispatcher).Error("Initialise GUI invalid renderer selected");
+				throw core::UsageError("Initialise GUI invalid renderer selected");
+			}
+		}
 	}
 }
 

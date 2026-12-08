@@ -41,8 +41,8 @@ namespace cee::gui {
 		return GLSL_ES_NONE;
 	}
 
-	GLContext::GLContext(log::DispatcherRef logDispatcher, log::Level logLevel)
-	 : Context(logDispatcher, logLevel) {
+	GLContext::GLContext(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel)
+	 : Context(backend, logDispatcher, logLevel) {
 		glGenBuffers(1, &m_VBO);
 		if (m_VBO == 0) {
 			throw core::InternalError("Failed to create OpenGL vertex buffer object");
@@ -71,25 +71,26 @@ namespace cee::gui {
 		auto ver = ParseGlslVersionString(glslVersion);
 		switch (ver) {
 			case GLSL_ES_100:
-				m_QuadFlatShader = Shader::Create(VSColorV2, FSColorV2, &m_Logger);
-				m_Logger.Trace("Flat color shader compiled successfully");
-				m_TextShader = Shader::Create(VSTextV2, FSTextV2, &m_Logger);
-				m_Logger.Trace("Text shader compiled successfully");
-				m_TextureShader = Shader::Create(VSTextureV2, FSTextureV2, &m_Logger);
-				m_Logger.Trace("Texture shader compiled successfully");
+				m_QuadFlatShader = Shader::Create(m_RenderBackend, VSColorV2, FSColorV2, m_Logger);
+				m_Logger->Trace("Flat color shader compiled successfully");
+				m_TextShader = Shader::Create(m_RenderBackend, VSTextV2, FSTextV2, m_Logger);
+				m_Logger->Trace("Text shader compiled successfully");
+				m_TextureShader = Shader::Create(m_RenderBackend, VSTextureV2, FSTextureV2, m_Logger);
+				m_Logger->Trace("Texture shader compiled successfully");
 				break;
 			case GLSL_ES_320:
-				m_QuadFlatShader = Shader::Create(VSColorV3, FSColorV3, &m_Logger);
-				m_Logger.Trace("Flat color shader compiled successfully");
-				m_TextShader = Shader::Create(VSTextV3, FSTextV3,& m_Logger);
-				m_Logger.Trace("Text shader compiled successfully");
-				m_TextureShader = Shader::Create(VSTextureV3, FSTextureV3, &m_Logger);
-				m_Logger.Trace("Texture shader compiled successfully");
+				m_QuadFlatShader = Shader::Create(m_RenderBackend, VSColorV3, FSColorV3, m_Logger);
+				m_Logger->Trace("Flat color shader compiled successfully");
+				m_TextShader = Shader::Create(m_RenderBackend, VSTextV3, FSTextV3, m_Logger);
+				m_Logger->Trace("Text shader compiled successfully");
+				m_TextureShader = Shader::Create(m_RenderBackend, VSTextureV3, FSTextureV3, m_Logger);
+				m_Logger->Trace("Texture shader compiled successfully");
 				break;
 
 			default:
 				throw core::InternalError(fmt::format("GLSL version not compatible ({})", glslVersion));
 		}
+		UseShader(GuiShader::Flat);
 	}
 
 	GLContext::~GLContext() {

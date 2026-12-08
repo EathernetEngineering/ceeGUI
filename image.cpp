@@ -22,7 +22,9 @@
 
 namespace cee::gui {
 	Image::Image(ImageFormat format, int width, int height, const void *data) {
-		m_Texture = Texture::Create(format, width, height, data);
+		m_Texture = Texture::Create(m_Impl->Ctx().GetBackend(),
+				format, width, height, data,
+				m_Impl->Ctx().GetLogger());
 	}
 
 	Image::~Image() {

@@ -17,9 +17,12 @@
  */
 
 #include <cee/gui/gui.h>
-#include <context/glLoader.h>
 #include <cee/core/profiler.h>
 #include <object_impl.h>
+
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
+#include <context/glLoader.h>
+#endif
 
 #include <memory>
 
@@ -31,7 +34,7 @@ namespace cee::gui {
 		inline void SetChild(std::shared_ptr<Object> child) {
 			if (HasChildren()) {
 				auto child = GetChild();
-				GetImpl(this)->Ctx().GetLogger().Warning("Replacing root node \"{}\" with \"{}\"",
+				GetImpl(this)->Ctx().GetLogger()->Warning("Replacing root node \"{}\" with \"{}\"",
 						child->GetDebugName(), GetDebugName());
 				RemoveChild(child);
 			}
@@ -93,13 +96,20 @@ namespace cee::gui {
 	std::atomic<int> Application::s_InstanceCount{ 0 };
 	std::shared_ptr<class Context> Application::s_Context{ nullptr };
 
-	int InitOpenGL(GetProcAddressFn proc) {
+	int InitOpenGL(GLGetProcAddressFn proc) {
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
 		return LoadProcs(proc);
+#else
+		throw core::UsageError("Failed to initialse OpenGL for GUI: OpenGL build setting disabled");
+#endif
 	}
-	Application::Application(log::DispatcherRef logDispatcher, log::Level logLevel) {
+
+	Application::Application(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel) {
 		if (!s_Context) {
-			s_Context = Context::Create(logDispatcher, logLevel);
+			s_Context = Context::Create(backend, logDispatcher, logLevel);
 			Object::Impl::SetContext(s_Context);
+		} else {
+			throw core::UsageError("Only one instance of gui::Application is allowed");
 		}
 		
 		m_RootNode = std::shared_ptr<Object>(new RootNode());
@@ -113,6 +123,7 @@ namespace cee::gui {
 		--s_InstanceCount;
 		m_RootNode.reset();
 		if (s_InstanceCount <= 0) {
+			s_Context->GetLogger()->Info("GUI context shut down successfully");
 			Object::Impl::ResetContext();
 			s_Context.reset();
 		}
@@ -121,12 +132,12 @@ namespace cee::gui {
 	void Application::SetRoot(std::shared_ptr<Object> obj) {
 		if (!obj)
 			throw core::InvalidParameter("GUI Root cannot be nullptr");
-		dynamic_cast<RootNode *>(m_RootNode.get())->SetChild(obj);
+		reinterpret_cast<RootNode *>(m_RootNode.get())->SetChild(obj);
 	}
 
 	int Application::BeginFrame(const Rect &viewport) {
 		s_Context->BeginFrame();
-		dynamic_cast<RootNode *>(m_RootNode.get())->SetClip(viewport);
+		reinterpret_cast<RootNode *>(m_RootNode.get())->SetClip(viewport);
 		s_Context->SetViewport(viewport);
 		return 0;
 	}
@@ -134,7 +145,7 @@ namespace cee::gui {
 	int Application::Render(const Rect &viewport) {
 		PROFILE_SCOPE("GUI frame");
 		Rect viewportRect = { 0.f, 0.f, viewport.w, viewport.h };
-		RootNode &root = dynamic_cast<RootNode&>(*m_RootNode);
+		RootNode &root = reinterpret_cast<RootNode&>(*m_RootNode);
 		{
 			PROFILE_SCOPE("GUI Measure");
 			root.StartMeasure(0.f, 0.f, viewport.w, viewport.h);
@@ -163,8 +174,8 @@ namespace cee::gui {
 		EventResult result = EVENT_IGNORED;
 		switch (e.GetType()) {
 			case EventType::MouseMoved: {
-				auto me = dynamic_cast<MouseMovedEvent&>(e);
-				std::shared_ptr<Object> obj = m_RootNode->FindObject(me.GetX(), me.GetY());
+				auto mouseMovedEvent = reinterpret_cast<MouseMovedEvent&>(e);
+				std::shared_ptr<Object> obj = m_RootNode->FindObject(mouseMovedEvent.GetX(), mouseMovedEvent.GetY());
 				std::shared_ptr<Object> focused;
 				if (!m_Focused.expired())
 					focused = m_Focused.lock();
@@ -180,8 +191,8 @@ namespace cee::gui {
 			} break;
 
 			case EventType::MouseButtonDown: {
-				auto be = dynamic_cast<MouseButtonDownEvent&>(e);
-				std::shared_ptr<Object> obj = m_RootNode->FindObject(be.GetX(), be.GetY());
+				auto buttonDownEvent = reinterpret_cast<MouseButtonDownEvent&>(e);
+				std::shared_ptr<Object> obj = m_RootNode->FindObject(buttonDownEvent.GetX(), buttonDownEvent.GetY());
 				result = s_Context->ForwardEvent(e, obj);
 				if (obj) {
 					result = obj->OnEvent(e);
@@ -189,8 +200,8 @@ namespace cee::gui {
 			} break;
 
 			case EventType::MouseButtonUp: {
-				auto be = dynamic_cast<MouseButtonUpEvent&>(e);
-				std::shared_ptr<Object> obj = m_RootNode->FindObject(be.GetX(), be.GetY());
+				auto buttonUpEvent = reinterpret_cast<MouseButtonUpEvent&>(e);
+				std::shared_ptr<Object> obj = m_RootNode->FindObject(buttonUpEvent.GetX(), buttonUpEvent.GetY());
 				result = s_Context->ForwardEvent(e, obj);
 				if (obj) {
 					if (result != EVENT_IGNORED) {
@@ -202,8 +213,8 @@ namespace cee::gui {
 			} break;
 
 			case EventType::MouseScroll: {
-				auto be = dynamic_cast<MouseScrolledEvent&>(e);
-				std::shared_ptr<Object> obj = m_RootNode->FindObject(be.GetCursorX(), be.GetCursorY());
+				auto scrolledEvent = reinterpret_cast<MouseScrolledEvent&>(e);
+				std::shared_ptr<Object> obj = m_RootNode->FindObject(scrolledEvent.GetCursorX(), scrolledEvent.GetCursorY());
 				result = s_Context->ForwardEvent(e, obj);
 				if (obj) {
 					if (result != EVENT_IGNORED) {

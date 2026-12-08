@@ -24,7 +24,6 @@
 #include <glm/vec2.hpp>
 
 #include <cstdint>
-#include <functional>
 
 namespace cee::gui {
 	class GUIError : public core::Error {
@@ -59,6 +58,14 @@ namespace cee::gui {
 
 	private:
 		std::string m_ObjectName;
+	};
+
+	class ShaderCompilerError : public core::Error {
+	public:
+		explicit ShaderCompilerError(const std::string &what) : Error(what) {}
+		explicit ShaderCompilerError(const char *what) : Error(what) {}
+		ShaderCompilerError(const ShaderCompilerError &other) = default;
+		ShaderCompilerError &operator=(const ShaderCompilerError &other) = default;
 	};
 
 	struct Rect {
@@ -181,6 +188,22 @@ namespace cee::gui {
 	struct Constraints {
 		float minWidth, minHeight;
 		float maxWidth, maxHeight;
+	};
+
+	enum GUIRenderingBackend {
+		GUI_NO_RENDER = 0,
+		GUI_OPENGL,
+		GUI_OPENGL_ES,
+	};
+
+	enum class ImageFormat {
+		NONE = 0,
+		RGB8,
+		RGBA8,
+		RGB16,
+		RGBA16,
+		RGBF32,
+		RGBAF32,
 	};
 
 	constexpr inline Color HexToColor(uint32_t hex) {

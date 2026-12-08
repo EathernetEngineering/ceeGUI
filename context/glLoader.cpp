@@ -92,7 +92,7 @@ PFN_GLVIEWPORT ceegui_glViewport = NULL;
 }
 
 namespace cee::gui {
-	int LoadProcs(GetProcAddressFn proc) {
+	int LoadProcs(GLGetProcAddressFn proc) {
 		int result = 0;
 		ceegui_glActiveTexture = reinterpret_cast<PFN_GLACTIVETEXTURE>(proc("glActiveTexture"));
 		if (!ceegui_glActiveTexture)

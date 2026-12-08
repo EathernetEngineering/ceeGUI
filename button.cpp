@@ -77,10 +77,10 @@ namespace cee::gui {
 			m_Impl->Ctx().CaptureCursorFocus(shared_from_this());
 			return EVENT_HANDLED;
 		} else if (e.GetType() == EventType::MouseButtonUp) {
-			auto eb = dynamic_cast<MouseButtonUpEvent&>(e);
+			auto buttonUpEvent = reinterpret_cast<MouseButtonUpEvent&>(e);
 			if (m_Pressed) {
 				m_Impl->Ctx().ReleaseCursorFocus();
-				if (HitTest(eb.GetX(), eb.GetY())) {
+				if (HitTest(buttonUpEvent.GetX(), buttonUpEvent.GetY())) {
 					if (m_Callback)
 						m_Callback(shared_from_this());
 					m_Pressed = false;

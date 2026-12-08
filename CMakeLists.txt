@@ -89,12 +89,12 @@ endif ()
 
 enable_testing()
 
-list(APPEND GUI_PRIVATE_INCLUDEDIRS /usr/include ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
-list(APPEND GUI_LIBRARYDIRS /usr/lib)
-list(APPEND GUI_LIBRARIES glm::glm cee::ceeCore Freetype::Freetype)
-list(APPEND GUI_DEFINES)
+list(APPEND CEE_GUI_PRIVATE_INCLUDEDIRS /usr/include ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+list(APPEND CEE_GUI_LIBRARYDIRS /usr/lib)
+list(APPEND CEE_GUI_LIBRARIES glm::glm cee::ceeCore Freetype::Freetype)
+list(APPEND CEEE_GUI_DEFINES)
 
-list(APPEND GUI_SOURCES
+list(APPEND CEE_GUI_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/box.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/button.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/context/context.cpp
@@ -110,28 +110,30 @@ list(APPEND GUI_SOURCES
 )
 
 if (CEE_GUI_BUILD_OPENGL)
-	list(APPEND GUI_SOURCES
+	list(APPEND CEE_GUI_SOURCES
 		${CMAKE_CURRENT_SOURCE_DIR}/context/glCtx.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/context/glLoader.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/context/glShader.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/context/glTexture.cpp
 	)
+	list(APPEND CEE_GUI_DEFINES CEE_GUI_BUILD_OPENGL=1)
 endif ()
 
-add_library(ceeGUI ${GUI_SOURCES})
+add_library(ceeGUI ${CEE_GUI_SOURCES})
 add_library(cee::ceeGUI ALIAS ceeGUI)
 
 set_target_properties(ceeGUI PROPERTIES
 	CXX_STANDARD 20
 	CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(ceeGUI PUBLIC ${CEE_GUI_DEFINES})
 
-target_include_directories(ceeGUI PRIVATE ${GUI_PRIVATE_INCLUDEDIRS})
+target_include_directories(ceeGUI PRIVATE ${CEE_GUI_PRIVATE_INCLUDEDIRS})
 target_include_directories(ceeGUI PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
 	$<INSTALL_INTERFACE:include>)
-target_link_directories(ceeGUI PRIVATE ${GUI_LIBRARYDIRS})
-target_link_libraries(ceeGUI PUBLIC ${GUI_LIBRARIES})
+target_link_directories(ceeGUI PRIVATE ${CEE_GUI_LIBRARYDIRS})
+target_link_libraries(ceeGUI PUBLIC ${CEE_GUI_LIBRARIES})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 		target_compile_options(ceeGUI PRIVATE -Wall -Wextra -Wno-unused-parameter)

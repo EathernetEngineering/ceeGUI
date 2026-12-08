@@ -21,6 +21,8 @@
 
 #include <cee/gui/widget.h>
 
+#include <functional>
+
 namespace cee::gui {
 	using ButtonCallback = std::function<void(std::shared_ptr<Object> obj)>;
 

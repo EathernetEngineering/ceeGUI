@@ -17,20 +17,45 @@
  */
 
 #include <context/texture.h>
+
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
 #include <context/glTexture.h>
+#endif
 
 namespace cee::gui {
-	Texture::Texture(ImageFormat format, int64_t width, int64_t height)
-	 : m_Width(width), m_Height(height), m_Format(format) {
+	Texture::Texture(ImageFormat format, int64_t width, int64_t height, log::LoggerRef logger)
+	 : m_Logger(logger), m_Width(width), m_Height(height), m_Format(format) {
 	}
 
 	Texture::~Texture() {
 	}
 
-	std::unique_ptr<Texture> Texture::Create(ImageFormat format,
+	std::unique_ptr<Texture> Texture::Create(GUIRenderingBackend backend,
+			ImageFormat format,
 			int64_t width, int64_t height,
-			const void *data) {
-		return std::make_unique<GLTexture>(format, width, height, data);
+			const void *data,
+			log::LoggerRef logger) {
+		switch (backend) {
+			case GUI_NO_RENDER:
+				if (logger)
+					logger->Error("Cannot create GUI texture with no renderer selected");
+				break;
+
+			case GUI_OPENGL:
+			case GUI_OPENGL_ES:
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
+				return std::make_unique<GLTexture>(format, width, height, data, logger);
+#endif
+				if (logger)
+					logger->Error("GUI OpenGL renderer selected but not built");
+				break;
+
+			default:
+				if (logger)
+					logger->Error("GUI texture invalid renderer selected");
+				break;
+		}
+		return nullptr;
 	}
 }
 

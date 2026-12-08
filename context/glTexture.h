@@ -26,7 +26,8 @@ namespace cee::gui {
 	public:
 		GLTexture(ImageFormat format,
 				int64_t width, int64_t height,
-				const void *data);
+				const void *data,
+				log::LoggerRef logger);
 		virtual ~GLTexture();
 
 		virtual void Bind() override;

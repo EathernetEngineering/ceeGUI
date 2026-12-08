@@ -28,7 +28,7 @@ namespace cee::gui {
 
 	class GLShader : public Shader {
 	public:
-		GLShader(std::string_view vertSrc, std::string_view fragSrc, log::Logger *logger);
+		GLShader(std::string_view vertSrc, std::string_view fragSrc, log::LoggerRef logger);
 		virtual ~GLShader();
 
 		virtual void Bind() override;

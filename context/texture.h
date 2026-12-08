@@ -19,12 +19,13 @@
 #ifndef CEE_GUI_CTX_TEXTURE_H_
 #define CEE_GUI_CTX_TEXTURE_H_
 
-#include <cee/gui/image.h>
+#include <cee/gui/types.h>
+#include <cee/log/log.h>
 
 namespace cee::gui {
 	class Texture {
 		public:
-			Texture(ImageFormat format, int64_t width, int64_t height);
+			Texture(ImageFormat format, int64_t width, int64_t height, log::LoggerRef logger);
 			virtual ~Texture();
 
 			int64_t GetWidth() const { return m_Width; }
@@ -37,11 +38,14 @@ namespace cee::gui {
 					const void *data) = 0;
 
 		public:
-			static std::unique_ptr<Texture> Create(ImageFormat format,
+			static std::unique_ptr<Texture> Create(GUIRenderingBackend backend,
+					ImageFormat format,
 					int64_t width, int64_t height,
-					const void *data);
+					const void *data,
+					log::LoggerRef logger = {});
 
 		protected:
+			log::LoggerRef m_Logger;
 			int64_t m_Width, m_Height;
 			ImageFormat m_Format;
 	};

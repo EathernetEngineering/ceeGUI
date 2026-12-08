@@ -30,13 +30,12 @@
 
 namespace cee::gui {
 	typedef void(*GLProc)(void);
-	using GetProcAddressFn = std::function<GLProc(const char *name)>;
-
-	int InitOpenGL(GetProcAddressFn proc);
+	using GLGetProcAddressFn = std::function<GLProc(const char *name)>;
+	int InitOpenGL(GLGetProcAddressFn proc);
 
 	class Application {
 	public:
-		Application(log::DispatcherRef logDispatcher, log::Level logLevel);
+		Application(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel);
 		~Application();
 
 		void SetRoot(std::shared_ptr<Object> obj);

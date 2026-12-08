@@ -22,16 +22,6 @@
 #include <cee/gui/widget.h>
 
 namespace cee::gui {
-	enum class ImageFormat {
-		NONE = 0,
-		RGB8,
-		RGBA8,
-		RGB16,
-		RGBA16,
-		RGBF32,
-		RGBAF32,
-	};
-
 	class Image : public Widget {
 	protected:
 		Image(ImageFormat format, int width, int height, const void *data);

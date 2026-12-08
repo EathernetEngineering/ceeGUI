@@ -26,7 +26,7 @@
 
 namespace cee {
 namespace gui {
-	GLShader::GLShader(std::string_view vertSrc, std::string_view fragSrc, log::Logger *logger)
+	GLShader::GLShader(std::string_view vertSrc, std::string_view fragSrc, log::LoggerRef logger)
 	 : Shader(logger), m_Program(0) {
 		PROFILE_FUNCTION();
 		GLuint vertShader, fragShader;

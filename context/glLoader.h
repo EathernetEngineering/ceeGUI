@@ -551,9 +551,9 @@ extern PFN_GLVIEWPORT ceegui_glViewport;
 
 namespace cee::gui {
 	typedef void(*GLProc)(void);
-	using GetProcAddressFn = std::function<GLProc(const char *name)>;
+	using GLGetProcAddressFn = std::function<GLProc(const char *name)>;
 
-	int LoadProcs(GetProcAddressFn proc);
+	int LoadProcs(GLGetProcAddressFn proc);
 	void ClearProcs();
 }
 

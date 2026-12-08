@@ -19,8 +19,7 @@
 #ifndef CEE_GUI_CTX_SHADER_H_
 #define CEE_GUI_CTX_SHADER_H_
 
-#include <config.h>
-#include <cee/core/except.h>
+#include <cee/gui/types.h>
 #include <cee/log/log.h>
 
 #include <glm/mat4x4.hpp>
@@ -28,17 +27,9 @@
 #include <string>
 
 namespace cee::gui {
-	class ShaderCompilerError : public core::Error {
-	public:
-		explicit ShaderCompilerError(const std::string &what) : Error(what) {}
-		explicit ShaderCompilerError(const char *what) : Error(what) {}
-		ShaderCompilerError(const ShaderCompilerError &other) = default;
-		ShaderCompilerError &operator=(const ShaderCompilerError &other) = default;
-	};
-
 	class Shader {
 	protected:
-		Shader(log::Logger *logger);
+		Shader(log::LoggerRef logger);
 
 	public:
 		virtual ~Shader();
@@ -51,13 +42,15 @@ namespace cee::gui {
 		virtual void SetUniform(const std::string &name, const glm::mat4 &value) = 0;
 
 	public:
-		static std::unique_ptr<Shader> Create(std::string_view vertSrc, std::string_view fragSrc, log::Logger *logger);
+		static std::unique_ptr<Shader> Create(GUIRenderingBackend backend,
+				std::string_view vertSrc, std::string_view fragSrc,
+				log::LoggerRef logger = {});
 
 	protected:
-		log::Logger *m_Logger;
+		log::LoggerRef m_Logger;
 	};
 
-	inline void PrettyPrintShaderErrorLog(const char *log, log::Logger *logger) {
+	inline void PrettyPrintShaderErrorLog(const char *log, log::LoggerRef logger) {
 		if (!logger)
 			return;
 

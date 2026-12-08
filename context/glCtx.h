@@ -24,7 +24,7 @@
 namespace cee::gui {
 	class GLContext : public Context {
 	public:
-		GLContext(log::DispatcherRef logDispatcher, log::Level logLevel);
+		GLContext(GUIRenderingBackend backend, log::DispatcherRef logDispatcher, log::Level logLevel);
 		virtual ~GLContext();
 
 		virtual void BeginFrame() override;

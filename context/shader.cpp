@@ -17,18 +17,43 @@
  */
 
 #include <context/shader.h>
+
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
 #include <context/glShader.h>
+#endif
 
 namespace cee::gui {
-	Shader::Shader(log::Logger *logger)
+	Shader::Shader(log::LoggerRef logger)
 	 : m_Logger(logger) {
 	}
 
 	Shader::~Shader() {
 	}
 
-	std::unique_ptr<Shader> Shader::Create(std::string_view vertSrc, std::string_view fragSrc, log::Logger *logger) {
-		return std::make_unique<GLShader>(vertSrc, fragSrc, logger);
+	std::unique_ptr<Shader> Shader::Create(GUIRenderingBackend backend,
+			std::string_view vertSrc, std::string_view fragSrc,
+			log::LoggerRef logger) {
+		switch (backend) {
+			case GUI_NO_RENDER:
+				if (logger)
+					logger->Error("Cannot create GUI shader with no renderer selected");
+				throw core::UsageError("Cannot create GUI shader with no renderer selected");
+
+			case GUI_OPENGL:
+			case GUI_OPENGL_ES:
+#if defined(CEE_GUI_BUILD_OPENGL) && CEE_GUI_BUILD_OPENGL == 1
+				return std::make_unique<GLShader>(vertSrc, fragSrc, logger);
+#endif
+				if (logger)
+					logger->Error("GUI OpenGL renderer selected but not built");
+				break;
+
+			default:
+				if (logger)
+					logger->Error("GUI shader invalid renderer selected");
+				throw core::UsageError("GUI shader invalid renderer selected");
+		}
+		return nullptr;
 	}
 }
 
