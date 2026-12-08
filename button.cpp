@@ -58,6 +58,15 @@ namespace cee::gui {
 		return m_Impl->Desired();
 	}
 
+	void Button::OnArrange() {
+		Rect childRect = {
+			0.f, 0.f,
+			m_Impl->AbsRect().w, m_Impl->AbsRect().h
+		};
+		auto child = m_Impl->Children().front();
+		GetImpl(child.get())->Arrange(childRect, m_Impl->AbsRect());
+	}
+
 	void Button::OnRender() {
 		m_Impl->Ctx().UseShader(Context::GuiShader::Flat);
 		Color color = m_Color;

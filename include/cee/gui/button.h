@@ -50,6 +50,7 @@ namespace cee::gui {
 		virtual Rect Clip() const override;
 
 		virtual Size OnMeasure(const Constraints &c) override;
+		virtual void OnArrange() override;
 		virtual void OnRender() override;
 		virtual EventResult OnUIEvent(UIEvent &e) override;
 
